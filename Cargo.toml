@@ -8,3 +8,6 @@ members = [
     "packages/config",
     "packages/contracts",
 ]
+
+[dependencies]
+sentry = "0.48.3"
