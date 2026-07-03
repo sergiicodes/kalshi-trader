@@ -1,0 +1,15 @@
+[project]
+name = "analytics-worker"
+version = "0.1.0"
+description = "Python analytics and research service"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.0",
+    "polars>=0.20",
+    "httpx>=0.25",
+    "duckdb>=0.9",
+    "pyarrow>=14.0",
+    "fastapi>=0.100",
+    "uvicorn>=0.22",
+    "sentry-sdk[fastapi]>=2.0",
+]

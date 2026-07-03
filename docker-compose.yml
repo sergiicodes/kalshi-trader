@@ -1,0 +1,217 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: timescale/timescaledb:latest-pg16
+    container_name: postgres
+    environment:
+      - POSTGRES_USER=terminal
+      - POSTGRES_PASSWORD=terminal
+      - POSTGRES_DB=terminal
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U terminal -d terminal"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  nats:
+    image: nats:alpine
+    container_name: nats
+    command: ["-js"]
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 4222"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.rust
+      args:
+        - SERVICE_NAME=api-gateway
+    container_name: api-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ENV=development
+      - APP_MODE=fixture
+      - KALSHI_MODE=research
+      - DATABASE_URL=postgres://terminal:terminal@postgres:5432/terminal
+      - REDIS_URL=redis://redis:6379
+      - NATS_URL=nats://nats:4222
+      - PORT=8000
+      - RISK_SERVICE_URL=http://risk-service:8003/risk/check
+      - SENTRY_DSN=${SENTRY_DSN:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  market-gateway:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.rust
+      args:
+        - SERVICE_NAME=market-gateway
+    container_name: market-gateway
+    ports:
+      - "8001:8001"
+    environment:
+      - APP_ENV=development
+      - APP_MODE=fixture
+      - KALSHI_MODE=research
+      - KALSHI_BASE_URL=https://external-api.demo.kalshi.co/trade-api/v2
+      - DATABASE_URL=postgres://terminal:terminal@postgres:5432/terminal
+      - REDIS_URL=redis://redis:6379
+      - NATS_URL=nats://nats:4222
+      - PORT=8001
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  execution-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.rust
+      args:
+        - SERVICE_NAME=execution-service
+    container_name: execution-service
+    ports:
+      - "8002:8002"
+    environment:
+      - APP_ENV=development
+      - APP_MODE=fixture
+      - KALSHI_MODE=research
+      - DATABASE_URL=postgres://terminal:terminal@postgres:5432/terminal
+      - REDIS_URL=redis://redis:6379
+      - NATS_URL=nats://nats:4222
+      - PORT=8002
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  risk-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.rust
+      args:
+        - SERVICE_NAME=risk-service
+    container_name: risk-service
+    ports:
+      - "8003:8003"
+    environment:
+      - APP_ENV=development
+      - APP_MODE=fixture
+      - KALSHI_MODE=research
+      - DATABASE_URL=postgres://terminal:terminal@postgres:5432/terminal
+      - REDIS_URL=redis://redis:6379
+      - NATS_URL=nats://nats:4222
+      - PORT=8003
+    depends_on:
+      nats:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  analytics-worker:
+    build:
+      context: ./services/analytics-worker
+      dockerfile: ../../infrastructure/docker/Dockerfile.python
+    container_name: analytics-worker
+    ports:
+      - "8004:8004"
+    environment:
+      - PORT=8004
+      - DATABASE_URL=postgres://terminal:terminal@postgres:5432/terminal
+      - REDIS_URL=redis://redis:6379
+      - NATS_URL=nats://nats:4222
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8004/health/live')\""]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: ../../infrastructure/docker/Dockerfile.web
+    container_name: web
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./apps/web:/app
+      - /app/node_modules
+    environment:
+      - PORT=3000
+      - NODE_ENV=development
+      - NEXT_PUBLIC_SENTRY_DSN=${SENTRY_DSN:-}
+      - SENTRY_DSN=${SENTRY_DSN:-}
+    depends_on:
+      - api-gateway
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:3000')\" || exit 0"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  postgres_data:
+  redis_data:

@@ -1,0 +1,8 @@
+{
+  "name": "detect_matlab_toolboxes",
+  "description": "Returns information about installed MATLAB and toolboxes, including version numbers.",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false
+  }
+}

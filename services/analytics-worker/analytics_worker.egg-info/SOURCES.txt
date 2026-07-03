@@ -1,0 +1,7 @@
+main.py
+pyproject.toml
+analytics_worker.egg-info/PKG-INFO
+analytics_worker.egg-info/SOURCES.txt
+analytics_worker.egg-info/dependency_links.txt
+analytics_worker.egg-info/requires.txt
+analytics_worker.egg-info/top_level.txt

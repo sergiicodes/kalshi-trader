@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CanonicalEvent_for_KalshiMarketUpdatedPayload",
+  "type": "object",
+  "required": [
+    "correlation_id",
+    "event_id",
+    "event_type",
+    "ingestion_time",
+    "payload",
+    "processing_time",
+    "schema_version",
+    "source",
+    "source_time"
+  ],
+  "properties": {
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "ingestion_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "payload": {
+      "$ref": "#/definitions/KalshiMarketUpdatedPayload"
+    },
+    "processing_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "schema_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0.0
+    },
+    "source": {
+      "type": "string"
+    },
+    "source_event_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_time": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "definitions": {
+    "KalshiMarketUpdatedPayload": {
+      "type": "object",
+      "required": [
+        "market_ticker",
+        "open_interest",
+        "status",
+        "volume",
+        "yes_ask",
+        "yes_bid"
+      ],
+      "properties": {
+        "market_ticker": {
+          "type": "string"
+        },
+        "open_interest": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "status": {
+          "type": "string"
+        },
+        "volume": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "yes_ask": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "yes_bid": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "check_matlab_code",
+  "description": "Perform static code analysis on a MATLAB script (`script_path`) using MATLAB's built-in Code Analyzer function in an existing MATLAB session. Returns warnings about coding style, potential errors, deprecated functions, performance issues, and best practice violations. It also includes information about where each issue occurs and how it can be fixed in MATLAB. This is a non-destructive, read-only operation that helps identify code quality issues without executing the script.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "script_path": {
+        "type": "string",
+        "description": "The full absolute path to the MATLAB script file to analyze. Must be a .m file that exists. File is not modified during analysis. Example: C:\\Users\\username\\matlab\\myFunction.m or /home/user/scripts/analysis.m."
+      }
+    },
+    "required": [
+      "script_path"
+    ],
+    "additionalProperties": false
+  }
+}

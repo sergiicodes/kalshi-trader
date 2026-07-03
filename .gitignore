@@ -1,0 +1,46 @@
+# Rust
+target/
+**/*.rs.bk
+Cargo.lock
+
+# Node / Frontend
+node_modules/
+.next/
+dist/
+build/
+.env*.local
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Databases & local data
+local_data/
+*.db
+*.sqlite
+*.parquet
+
+# Credentials & environment
+.env
+.env.production
+.env.txt
+.gitignore.txt
+*.pem
+*.key
+*.cert
+
+# IDEs
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp

@@ -1,0 +1,30 @@
+FROM rust:1.79-slim-bookworm AS builder
+WORKDIR /usr/src/app
+
+# Install build dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    pkg-config \
+    libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY . .
+
+ARG SERVICE_NAME
+RUN cargo build --release --bin ${SERVICE_NAME}
+
+FROM debian:bookworm-slim
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    libssl-dev \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+ARG SERVICE_NAME
+COPY --from=builder /usr/src/app/target/release/${SERVICE_NAME} /app/service
+
+# Expose ports based on the service
+EXPOSE 8000 8001 8002 8003
+
+CMD ["/app/service"]

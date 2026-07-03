@@ -1,0 +1,10 @@
+[workspace]
+resolver = "2"
+members = [
+    "services/api-gateway",
+    "services/market-gateway",
+    "services/execution-service",
+    "services/risk-service",
+    "packages/config",
+    "packages/contracts",
+]
